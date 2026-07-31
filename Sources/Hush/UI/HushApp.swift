@@ -49,6 +49,7 @@ struct HushApp: App {
                 .frame(minWidth: 620, minHeight: 420)
                 .onAppear {
                     prefs.appearance.apply()
+                    AppIconAppearance.start()
                     engine.swearsProvider = { [weak prefs] in prefs?.wordListURL }
                     engine.autoStart = prefs.autoStart
                     runtime.onDetected = { [weak engine] in engine?.runtimeDidChange() }
@@ -67,6 +68,7 @@ struct HushApp: App {
                     engine.recheckBlocked()
                 }
                 .onChange(of: prefs.autoStart) { _, new in engine.autoStart = new }
+                .onChange(of: prefs.appearance) { _, _ in AppIconAppearance.apply() }
                 .onReceive(OpenFileBus.shared.$pending) { urls in
                     guard !urls.isEmpty else { return }
                     engine.add(urls: urls)

@@ -39,8 +39,14 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/$APP_NAME"
 printf 'APPL????' > "$APP/Contents/PkgInfo"
 
+# Both variants ship; AppIconAppearance picks between them at runtime for the
+# Dock. CFBundleIconFile can only name one, and that one is what the Finder uses.
 if [ -f "$ROOT/assets/AppIcon.icns" ]; then
   cp "$ROOT/assets/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
+  for variant in black white; do
+    [ -f "$ROOT/assets/AppIcon-$variant.icns" ] && \
+      cp "$ROOT/assets/AppIcon-$variant.icns" "$APP/Contents/Resources/AppIcon-$variant.icns"
+  done
   ICON_KEY='<key>CFBundleIconFile</key><string>AppIcon</string>'
 else
   ICON_KEY=''

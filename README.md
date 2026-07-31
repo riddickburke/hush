@@ -84,6 +84,31 @@ By default, jobs use the list that ships inside cleanvid; Hush carries none of i
 Words will copy cleanvid's into an editable file if you want to change it. Lines are `word` or
 `word|replacement`.
 
+## The icon
+
+Both apps share one mark: five bars with the middle one silenced, in pure black and white.
+
+It ships in two variants — `AppIcon-black.icns` and `AppIcon-white.icns` — and the Dock icon
+swaps between them with the system appearance. The choice is made on **contrast, not
+matching**: the Dock is light in light mode, so the black tile is what stands out there, and
+the white tile is what stands out on a dark Dock. The Finder's icon comes from
+`CFBundleIconFile` and stays the black one.
+
+Geometry is measured from Apple's own macOS 26 icons rather than guessed — the tile is 79.7%
+of the canvas with a corner radius of 20.6% of the tile, drawn as a superellipse (n = 6.1)
+because Apple's corners have continuous curvature, not a circular arc. macOS does not add the
+margin or mask the corners for you; even on 26, system apps ship the squircle drawn in.
+
+Every size is rounded to whole pixels, and all five bars are kept even at 16pt — an earlier
+version dropped to three bars there and it read as a letter H.
+
+```
+swift tools/make-icon.swift out
+iconutil -c icns -o assets/AppIcon-black.icns out/AppIcon-black.iconset
+iconutil -c icns -o assets/AppIcon-white.icns out/AppIcon-white.iconset
+cp assets/AppIcon-black.icns assets/AppIcon.icns
+```
+
 ## Development
 
 ```
@@ -91,7 +116,6 @@ Words will copy cleanvid's into an editable file if you want to change it. Lines
 ./build.sh run          build and launch
 ./release.sh            build the .dmg and the updater .zip
 ./release.sh publish    …then tag and create the GitHub release
-swift tools/make-icon.swift out.iconset && iconutil -c icns -o assets/AppIcon.icns out.iconset
 ```
 
 The version lives in `VERSION` and nowhere else: `build.sh` stamps it into `Info.plist` and the
